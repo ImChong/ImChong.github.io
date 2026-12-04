@@ -14,6 +14,8 @@
   const DEFAULT_TARGET_Z = 0.76;
   const DEFAULT_CAM_OFFSET = [0.95, -2.65, 0.88];
   const BONE_UP = new TV.Vector3(0, 1, 0);
+  // Three.js r177 physical lights omit r151's legacy Math.PI irradiance multiplier; scale studio lights to match Sim2Sim Online
+  const LEGACY_LIGHT_SCALE = Math.PI;
 
   function getActiveLangMode() {
     return root.getAttribute('data-lang-mode') === 'zh' ? 'zh' : 'en';
@@ -40,6 +42,30 @@
           bone: 0x5c6676,
           boneEmissive: 0x11151d,
           joint: 0x1947c2,
+          studio: {
+            toneMappingExposure: 1.0,
+            robot: {
+              shell: { color: '#c4c9d1', metalness: 0.38, roughness: 0.3, envMapIntensity: 0.92 },
+              frame: { color: '#191c22', metalness: 0.22, roughness: 0.46, envMapIntensity: 0.65 },
+              visor: { color: '#14171c', metalness: 0.26, roughness: 0.28, envMapIntensity: 0.85 },
+              accent: { color: '#1947c2', metalness: 0.26, roughness: 0.3, envMapIntensity: 0.88 },
+              chromatic: { metalness: 0.22, roughness: 0.36, envMapIntensity: 0.85 },
+              translucent: { metalness: 0.1, roughness: 0.25, envMapIntensity: 0.6 },
+            },
+            lights: {
+              key: { color: '#fffdf8', intensity: 1.38 },
+              fill: { color: '#e4ecf8', intensity: 0.44 },
+              rim: { color: '#ffffff', intensity: 0.56 },
+              hemi: { sky: '#ffffff', ground: '#c2beb4', intensity: 0.64 },
+            },
+            ibl: {
+              room: '#c9c5bc',
+              ceiling: '#ffffff',
+              key: '#fffdf8',
+              fill: '#e4ecf8',
+              rim: '#ffffff',
+            },
+          },
         }
       : {
           bg: 0x0d0f13,
@@ -49,7 +75,111 @@
           bone: 0x8d99ae,
           boneEmissive: 0x10151c,
           joint: 0x5ca4ff,
+          studio: {
+            toneMappingExposure: 1.04,
+            robot: {
+              shell: { color: '#e6e5e0', metalness: 0.24, roughness: 0.34, envMapIntensity: 0.88 },
+              frame: { color: '#1f1f1f', metalness: 0.16, roughness: 0.52, envMapIntensity: 0.65 },
+              visor: { color: '#181818', metalness: 0.24, roughness: 0.28, envMapIntensity: 0.85 },
+              accent: { color: '#5b9cf6', metalness: 0.3, roughness: 0.3, envMapIntensity: 0.95 },
+              chromatic: { metalness: 0.22, roughness: 0.36, envMapIntensity: 0.85 },
+              translucent: { metalness: 0.1, roughness: 0.25, envMapIntensity: 0.6 },
+            },
+            lights: {
+              key: { color: '#fffcf7', intensity: 1.85 },
+              fill: { color: '#dce4ef', intensity: 0.48 },
+              rim: { color: '#f4f6fa', intensity: 0.92 },
+              hemi: { sky: '#d4d6d8', ground: '#1f1f1f', intensity: 0.38 },
+            },
+            ibl: {
+              room: '#161616',
+              ceiling: '#dcddd9',
+              key: '#fffbf4',
+              fill: '#b8c4d4',
+              rim: '#eef2f8',
+            },
+          },
         };
+  }
+
+  function classifyRobotPart(origRgba, meshName) {
+    const [r = 0.7, g = 0.7, b = 0.7, alpha = 1] = Array.isArray(origRgba) ? origRgba : [];
+    if (alpha < 0.99) return 'translucent';
+    const maxRgb = Math.max(r, g, b);
+    const minRgb = Math.min(r, g, b);
+    if (maxRgb - minRgb >= 0.15) return 'chromatic';
+    if (maxRgb >= 0.38) return 'shell';
+
+    const name = String(meshName || '').toLowerCase();
+    if (name === 'logo_link' || name.includes('logo')) return 'accent';
+    if (name === 'head_link' || name.includes('visor')) return 'visor';
+    return 'frame';
+  }
+
+  function createStudioEnvMap(renderer, iblSpec) {
+    const envScene = new TV.Scene();
+    const disposables = [];
+
+    // Z-up studio room and softboxes converted from Sim2Sim Online's Y-up coordinates via (x, y, z) -> (x, -z, y)
+    const roomGeo = new TV.BoxGeometry(20, 20, 12);
+    const roomMat = new TV.MeshBasicMaterial({
+      color: new TV.Color(iblSpec.room),
+      side: TV.BackSide,
+    });
+    disposables.push(roomGeo, roomMat);
+    envScene.add(new TV.Mesh(roomGeo, roomMat));
+
+    const addSoftbox = (w, h, pos, look, colorHex, mul, upVec) => {
+      const color = new TV.Color(colorHex).multiplyScalar(mul);
+      const geo = new TV.PlaneGeometry(w, h);
+      const mat = new TV.MeshBasicMaterial({ color, side: TV.DoubleSide });
+      disposables.push(geo, mat);
+      const mesh = new TV.Mesh(geo, mat);
+      if (upVec) {
+        mesh.up.set(upVec[0], upVec[1], upVec[2]);
+      }
+      mesh.position.set(pos[0], pos[1], pos[2]);
+      mesh.lookAt(look[0], look[1], look[2]);
+      envScene.add(mesh);
+    };
+
+    addSoftbox(12, 12, [0, 0, 5.9], [0, 0, 0], iblSpec.ceiling, 1.35);
+    addSoftbox(5, 6, [5.5, -5.0, 4.2], [0, 0, 0.8], iblSpec.key, 2.6, [0, 0, 1]);
+    addSoftbox(5, 5, [-6.0, -3.0, 2.5], [0, 0, 0.8], iblSpec.fill, 1.45, [0, 0, 1]);
+    addSoftbox(7, 2.2, [-2.0, 6.5, 3.2], [0, 0, 0.8], iblSpec.rim, 2.2, [0, 0, 1]);
+
+    const pmrem = new TV.PMREMGenerator(renderer);
+    pmrem.compileEquirectangularShader();
+    const renderTarget = pmrem.fromScene(envScene, 0.04);
+    pmrem.dispose();
+
+    for (const item of disposables) {
+      item.dispose();
+    }
+
+    return renderTarget;
+  }
+
+  function applyRobotMaterialSpec(entry, robotSpec, envMap) {
+    const { role, origRgba, material } = entry;
+    const spec = robotSpec[role];
+    if (role === 'chromatic' || role === 'translucent') {
+      material.color.setRGB(origRgba[0], origRgba[1], origRgba[2], TV.SRGBColorSpace);
+    } else if (spec.color) {
+      material.color.set(spec.color);
+    }
+    if (role === 'translucent') {
+      material.transparent = true;
+      material.opacity = origRgba[3] ?? 1;
+    } else {
+      material.transparent = false;
+      material.opacity = 1;
+    }
+    material.metalness = spec.metalness;
+    material.roughness = spec.roughness;
+    material.envMapIntensity = spec.envMapIntensity;
+    material.envMap = envMap;
+    material.needsUpdate = true;
   }
 
   function createCheckerTexture(colors) {
@@ -80,7 +210,7 @@
     return min + (i16Val / 32767 + 1) * 0.5 * (max - min);
   }
 
-  function buildG1Rig(modelMeta, meshBuffer) {
+  function buildG1Rig(modelMeta, meshBuffer, initialRobotSpec, initialEnvMap) {
     const geometries = modelMeta.meshes.map((m) => {
       const i16 = new Int16Array(meshBuffer, m.posByteOffset, m.vertexCount * 3);
       const i8 = new Int8Array(meshBuffer, m.normByteOffset, m.vertexCount * 3);
@@ -97,9 +227,18 @@
         pos[o] = m.min[0] + (i16[o] / 32767 + 1) * 0.5 * spanX;
         pos[o + 1] = m.min[1] + (i16[o + 1] / 32767 + 1) * 0.5 * spanY;
         pos[o + 2] = m.min[2] + (i16[o + 2] / 32767 + 1) * 0.5 * spanZ;
-        norm[o] = i8[o] / 127;
-        norm[o + 1] = i8[o + 1] / 127;
-        norm[o + 2] = i8[o + 2] / 127;
+        let nx = i8[o] / 127;
+        let ny = i8[o + 1] / 127;
+        let nz = i8[o + 2] / 127;
+        const nLen = Math.hypot(nx, ny, nz);
+        if (nLen > 1e-5) {
+          nx /= nLen;
+          ny /= nLen;
+          nz /= nLen;
+        }
+        norm[o] = nx;
+        norm[o + 1] = ny;
+        norm[o + 2] = nz;
       }
 
       const geo = new TV.BufferGeometry();
@@ -110,17 +249,23 @@
     });
 
     const materialCache = new Map();
-    function getMat(rgba) {
-      const key = rgba.map((v) => v.toFixed(2)).join(',');
+    const materialEntries = [];
+    const meshEntries = [];
+    const shadowCasterMat = new TV.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
+
+    function getMat(rgba, meshName) {
+      const role = classifyRobotPart(rgba, meshName);
+      const key =
+        role === 'chromatic' || role === 'translucent'
+          ? `${role}:${rgba.map((v) => v.toFixed(2)).join(',')}`
+          : role;
       let mat = materialCache.get(key);
       if (!mat) {
-        const isDark = rgba[0] < 0.35 && rgba[1] < 0.35 && rgba[2] < 0.35;
-        mat = new TV.MeshStandardMaterial({
-          color: new TV.Color(rgba[0], rgba[1], rgba[2]),
-          metalness: isDark ? 0.32 : 0.42,
-          roughness: isDark ? 0.58 : 0.44,
-        });
+        mat = new TV.MeshStandardMaterial();
+        const entry = { role, origRgba: rgba, material: mat };
+        applyRobotMaterialSpec(entry, initialRobotSpec, initialEnvMap);
         materialCache.set(key, mat);
+        materialEntries.push(entry);
       }
       return mat;
     }
@@ -150,12 +295,15 @@
       }
 
       for (const g of bMeta.geoms) {
-        const mesh = new TV.Mesh(geometries[g.meshIndex], getMat(g.rgba));
+        const mat = getMat(g.rgba, modelMeta.meshes[g.meshIndex].name);
+        const mesh = new TV.Mesh(geometries[g.meshIndex], mat);
         mesh.position.set(g.pos[0], g.pos[1], g.pos[2]);
         mesh.quaternion.set(g.quat[1], g.quat[2], g.quat[3], g.quat[0]);
         mesh.castShadow = true;
-        mesh.receiveShadow = true;
+        mesh.receiveShadow = false;
+        mesh.layers.enable(1);
         group.add(mesh);
+        meshEntries.push({ mesh, material: mat });
       }
     }
 
@@ -177,7 +325,21 @@
       }
     }
 
-    return { rootGroup, applyQpos };
+    function applyTheme(robotSpec, envMap) {
+      for (let i = 0; i < materialEntries.length; i++) {
+        applyRobotMaterialSpec(materialEntries[i], robotSpec, envMap);
+      }
+    }
+
+    function setShadowOnlyMode(shadowOnly) {
+      const targetMat = shadowOnly ? shadowCasterMat : null;
+      for (let i = 0; i < meshEntries.length; i++) {
+        const entry = meshEntries[i];
+        entry.mesh.material = targetMat || entry.material;
+      }
+    }
+
+    return { rootGroup, applyQpos, applyTheme, setShadowOnlyMode };
   }
 
   function buildBvhRig(jointCount, edges, palette) {
@@ -188,12 +350,14 @@
       color: palette.joint,
       roughness: 0.35,
       metalness: 0.15,
+      toneMapped: false,
     });
     const boneMat = new TV.MeshStandardMaterial({
       color: palette.bone,
       emissive: palette.boneEmissive,
       roughness: 0.55,
       metalness: 0.2,
+      toneMapped: false,
     });
 
     const sphereGeo = new TV.SphereGeometry(0.025, 14, 10);
@@ -303,7 +467,8 @@
     const initialPalette = getThemePalette();
 
     const scene = new TV.Scene();
-    scene.background = new TV.Color(initialPalette.bg);
+    let bgColor = new TV.Color(initialPalette.bg);
+    scene.background = bgColor;
     scene.fog = new TV.Fog(initialPalette.bg, initialPalette.fogNear, initialPalette.fogFar);
 
     const camera = new TV.PerspectiveCamera(40, 1.5, 0.05, 80);
@@ -314,6 +479,8 @@
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = TV.PCFSoftShadowMap;
     renderer.outputColorSpace = TV.SRGBColorSpace;
+    renderer.toneMapping = TV.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = initialPalette.studio.toneMappingExposure;
 
     const canvasEl = renderer.domElement;
     canvasEl.className = 'kin-webgl-canvas';
@@ -345,11 +512,60 @@
     scene.add(dirLight.target);
     dirLight.target.updateMatrixWorld();
 
+    // Layer 1 Sim2Sim studio light rig (affecting G1 only; floor & BVH remain on Layer 0)
+    const studioHemi = new TV.HemisphereLight(0xd4d6d8, 0x1f1f1f, 0.38 * LEGACY_LIGHT_SCALE);
+    studioHemi.position.set(0, 0, 1);
+    studioHemi.layers.set(1);
+    scene.add(studioHemi);
+
+    const studioKeyLight = new TV.DirectionalLight(0xfffcf7, 1.85 * LEGACY_LIGHT_SCALE);
+    studioKeyLight.position.set(SIDE_OFFSET_X + 3.4, -3.2, 5.0);
+    studioKeyLight.target.position.set(SIDE_OFFSET_X, 0, 0.65);
+    studioKeyLight.castShadow = false;
+    studioKeyLight.layers.set(1);
+    scene.add(studioKeyLight);
+    scene.add(studioKeyLight.target);
+    studioKeyLight.target.updateMatrixWorld();
+
+    const studioFillLight = new TV.DirectionalLight(0xdce4ef, 0.48 * LEGACY_LIGHT_SCALE);
+    studioFillLight.position.set(SIDE_OFFSET_X - 3.6, -1.8, 2.8);
+    studioFillLight.target.position.set(SIDE_OFFSET_X, 0, 0.7);
+    studioFillLight.castShadow = false;
+    studioFillLight.layers.set(1);
+    scene.add(studioFillLight);
+    scene.add(studioFillLight.target);
+    studioFillLight.target.updateMatrixWorld();
+
+    const studioRimLight = new TV.DirectionalLight(0xf4f6fa, 0.92 * LEGACY_LIGHT_SCALE);
+    studioRimLight.position.set(SIDE_OFFSET_X - 2.2, 3.5, 3.1);
+    studioRimLight.target.position.set(SIDE_OFFSET_X, 0, 0.85);
+    studioRimLight.castShadow = false;
+    studioRimLight.layers.set(1);
+    scene.add(studioRimLight);
+    scene.add(studioRimLight.target);
+    studioRimLight.target.updateMatrixWorld();
+
+    function applyStudioLights(lightsSpec) {
+      studioHemi.color.set(lightsSpec.hemi.sky);
+      studioHemi.groundColor.set(lightsSpec.hemi.ground);
+      studioHemi.intensity = lightsSpec.hemi.intensity * LEGACY_LIGHT_SCALE;
+
+      studioKeyLight.color.set(lightsSpec.key.color);
+      studioKeyLight.intensity = lightsSpec.key.intensity * LEGACY_LIGHT_SCALE;
+
+      studioFillLight.color.set(lightsSpec.fill.color);
+      studioFillLight.intensity = lightsSpec.fill.intensity * LEGACY_LIGHT_SCALE;
+
+      studioRimLight.color.set(lightsSpec.rim.color);
+      studioRimLight.intensity = lightsSpec.rim.intensity * LEGACY_LIGHT_SCALE;
+    }
+
     let floorTex = createCheckerTexture(initialPalette.floor);
     const floorMat = new TV.MeshStandardMaterial({
       map: floorTex,
       roughness: 0.92,
       metalness: 0.0,
+      toneMapped: false,
     });
     const floorMesh = new TV.Mesh(new TV.PlaneGeometry(24, 24), floorMat);
     floorMesh.receiveShadow = true;
@@ -433,9 +649,26 @@
       }),
     ]);
 
-    const g1Rig = buildG1Rig(modelMeta, meshBuffer);
+    let studioEnvTarget = createStudioEnvMap(renderer, initialPalette.studio.ibl);
+    applyStudioLights(initialPalette.studio.lights);
+
+    const g1Rig = buildG1Rig(
+      modelMeta,
+      meshBuffer,
+      initialPalette.studio.robot,
+      studioEnvTarget.texture
+    );
     g1Rig.rootGroup.position.set(SIDE_OFFSET_X, 0, 0);
     scene.add(g1Rig.rootGroup);
+
+    function applyStudioTheme(studioSpec) {
+      renderer.toneMappingExposure = studioSpec.toneMappingExposure;
+      const oldEnv = studioEnvTarget;
+      studioEnvTarget = createStudioEnvMap(renderer, studioSpec.ibl);
+      oldEnv.dispose();
+      applyStudioLights(studioSpec.lights);
+      g1Rig.applyTheme(studioSpec.robot, studioEnvTarget.texture);
+    }
 
     const bvhRig = buildBvhRig(clipsMeta.bvhJointCount, clipsMeta.bvhEdges, initialPalette);
     scene.add(bvhRig.rootGroup);
@@ -598,7 +831,22 @@
 
       controls.update();
       if (needsRender) {
+        // Pass 1: unchanged floor + BVH + G1 shadow depth caster on Layer 0
+        renderer.autoClear = true;
+        camera.layers.set(0);
+        scene.background = bgColor;
+        g1Rig.setShadowOnlyMode(true);
         renderer.render(scene, camera);
+
+        // Pass 2: G1 URDF with Sim2Sim studio lights, PMREM softbox IBL, and ACESFilmic on Layer 1
+        renderer.autoClear = false;
+        camera.layers.set(1);
+        scene.background = null;
+        g1Rig.setShadowOnlyMode(false);
+        renderer.render(scene, camera);
+
+        scene.background = bgColor;
+        camera.layers.set(0);
         needsRender = false;
       }
 
@@ -663,7 +911,8 @@
       });
       if (themeChanged) {
         const nextPalette = getThemePalette();
-        scene.background = new TV.Color(nextPalette.bg);
+        bgColor = new TV.Color(nextPalette.bg);
+        scene.background = bgColor;
         scene.fog = new TV.Fog(nextPalette.bg, nextPalette.fogNear, nextPalette.fogFar);
         const oldTex = floorTex;
         floorTex = createCheckerTexture(nextPalette.floor);
@@ -672,6 +921,7 @@
         floorMat.needsUpdate = true;
         oldTex.dispose();
         bvhRig.applyTheme(nextPalette);
+        applyStudioTheme(nextPalette.studio);
         needsRender = true;
       }
     });
