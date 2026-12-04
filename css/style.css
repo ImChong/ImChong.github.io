@@ -208,6 +208,9 @@
   .flex {
     display: flex;
   }
+  .grid {
+    display: grid;
+  }
   .hidden {
     display: none;
   }
@@ -994,8 +997,12 @@ html.m-enter:not(.m-enter-done) .hero-stagger {
   flex: 1 1 auto;
   width: 100%;
   min-height: 300px;
+  background: #1b1b1b;
   cursor: grab;
   overflow: hidden;
+}
+[data-theme='light'] .kin-stage {
+  background: #eceae4;
 }
 .kin-stage:active {
   cursor: grabbing;
