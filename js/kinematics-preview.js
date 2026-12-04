@@ -48,7 +48,6 @@
               shell: { color: '#c4c9d1', metalness: 0.38, roughness: 0.3, envMapIntensity: 0.92 },
               frame: { color: '#191c22', metalness: 0.22, roughness: 0.46, envMapIntensity: 0.65 },
               visor: { color: '#14171c', metalness: 0.26, roughness: 0.28, envMapIntensity: 0.85 },
-              accent: { color: '#1947c2', metalness: 0.26, roughness: 0.3, envMapIntensity: 0.88 },
               chromatic: { metalness: 0.22, roughness: 0.36, envMapIntensity: 0.85 },
               translucent: { metalness: 0.1, roughness: 0.25, envMapIntensity: 0.6 },
             },
@@ -81,7 +80,6 @@
               shell: { color: '#e6e5e0', metalness: 0.24, roughness: 0.34, envMapIntensity: 0.88 },
               frame: { color: '#1f1f1f', metalness: 0.16, roughness: 0.52, envMapIntensity: 0.65 },
               visor: { color: '#181818', metalness: 0.24, roughness: 0.28, envMapIntensity: 0.85 },
-              accent: { color: '#5b9cf6', metalness: 0.3, roughness: 0.3, envMapIntensity: 0.95 },
               chromatic: { metalness: 0.22, roughness: 0.36, envMapIntensity: 0.85 },
               translucent: { metalness: 0.1, roughness: 0.25, envMapIntensity: 0.6 },
             },
@@ -111,7 +109,7 @@
     if (maxRgb >= 0.38) return 'shell';
 
     const name = String(meshName || '').toLowerCase();
-    if (name === 'logo_link' || name.includes('logo')) return 'accent';
+    if (name === 'logo_link' || name.includes('logo')) return 'frame';
     if (name === 'head_link' || name.includes('visor')) return 'visor';
     return 'frame';
   }
