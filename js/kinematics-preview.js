@@ -23,10 +23,10 @@
       fogDensity: 0.048,
       toneMappingExposure: 1.0,
       floor: {
-        base: '#d6d4cc',
-        grid: '#c2bfb6',
-        dotMinor: '#aba89f',
-        dotMajor: '#838078',
+        base: '#c9c6be',
+        grid: '#8c8980',
+        dotMinor: '#737068',
+        dotMajor: '#47453f',
         roughness: 0.96,
         metalness: 0.0,
         specularIntensity: 0.08,
@@ -77,9 +77,9 @@
       toneMappingExposure: 1.04,
       floor: {
         base: '#16181c',
-        grid: '#20242c',
-        dotMinor: '#333946',
-        dotMajor: '#4f586b',
+        grid: '#272e3b',
+        dotMinor: '#3a4559',
+        dotMajor: '#536382',
         roughness: 0.96,
         metalness: 0.0,
         specularIntensity: 0.06,
@@ -259,11 +259,11 @@
         ctx.fillRect(x, y, 2, 2);
       }
 
-      // Subtle 1.0m hairline grid across the 2.0m tile.
+      // Crisp 1.0m grid across the 2.0m tile (include both 0 and 1024 seams for seamless RepeatWrapping).
       ctx.strokeStyle = floorSpec.grid;
-      ctx.globalAlpha = 0.7;
-      ctx.lineWidth = 2;
-      for (const p0 of [0, 512]) {
+      ctx.globalAlpha = 0.88;
+      ctx.lineWidth = 3;
+      for (const p0 of [0, 512, 1024]) {
         ctx.beginPath();
         ctx.moveTo(p0, 0);
         ctx.lineTo(p0, 1024);
@@ -275,31 +275,29 @@
       }
       ctx.globalAlpha = 1.0;
 
-      // Dot-matrix calibration markers every 0.25m (128px).
+      // Dot-matrix calibration markers every 0.25m (128px), wrapped at 1024 edges.
       for (let ix = 0; ix < 1024; ix += 128) {
         for (let iy = 0; iy < 1024; iy += 128) {
           const isMajor = ix % 512 === 0 && iy % 512 === 0;
           ctx.fillStyle = isMajor ? floorSpec.dotMajor : floorSpec.dotMinor;
-          const radius = isMajor ? 4.4 : 2.6;
+          const radius = isMajor ? 6.2 : 3.6;
           ctx.beginPath();
           ctx.arc(ix, iy, radius, 0, Math.PI * 2);
           ctx.fill();
-          if (isMajor) {
-            if (ix === 0) {
-              ctx.beginPath();
-              ctx.arc(1024, iy, radius, 0, Math.PI * 2);
-              ctx.fill();
-            }
-            if (iy === 0) {
-              ctx.beginPath();
-              ctx.arc(ix, 1024, radius, 0, Math.PI * 2);
-              ctx.fill();
-            }
-            if (ix === 0 && iy === 0) {
-              ctx.beginPath();
-              ctx.arc(1024, 1024, radius, 0, Math.PI * 2);
-              ctx.fill();
-            }
+          if (ix === 0) {
+            ctx.beginPath();
+            ctx.arc(1024, iy, radius, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          if (iy === 0) {
+            ctx.beginPath();
+            ctx.arc(ix, 1024, radius, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          if (ix === 0 && iy === 0) {
+            ctx.beginPath();
+            ctx.arc(1024, 1024, radius, 0, Math.PI * 2);
+            ctx.fill();
           }
         }
       }
