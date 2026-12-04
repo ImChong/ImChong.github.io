@@ -103,12 +103,15 @@
   function classifyRobotPart(origRgba, meshName) {
     const [r = 0.7, g = 0.7, b = 0.7, alpha = 1] = Array.isArray(origRgba) ? origRgba : [];
     if (alpha < 0.99) return 'translucent';
+
+    const name = String(meshName || '').toLowerCase();
+    if (name.includes('rubber_hand') || name.includes('ankle_pitch_link')) return 'frame';
+
     const maxRgb = Math.max(r, g, b);
     const minRgb = Math.min(r, g, b);
     if (maxRgb - minRgb >= 0.15) return 'chromatic';
     if (maxRgb >= 0.38) return 'shell';
 
-    const name = String(meshName || '').toLowerCase();
     if (name === 'logo_link' || name.includes('logo')) return 'frame';
     if (name === 'head_link' || name.includes('visor')) return 'visor';
     return 'frame';
