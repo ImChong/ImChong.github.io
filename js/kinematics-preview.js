@@ -27,36 +27,33 @@
         grid: '#959086',
         dotMinor: '#7f7a70',
         dotMajor: '#5c574e',
-        roughness: 0.84,
+        roughness: 0.96,
         metalness: 0.0,
-        reflectivity: 0.1,
-        envMapIntensity: 0.08,
-        fadeNear: 1.0,
-        fadeFar: 12.0,
-        spotlight: null,
+        specularIntensity: 0.08,
+        envMapIntensity: 0.04,
       },
       robot: {
-        shell: { color: '#c4c9d1', metalness: 0.38, roughness: 0.3, envMapIntensity: 0.92 },
-        frame: { color: '#191c22', metalness: 0.22, roughness: 0.46, envMapIntensity: 0.65 },
-        visor: { color: '#14171c', metalness: 0.26, roughness: 0.28, envMapIntensity: 0.85 },
-        chromatic: { metalness: 0.22, roughness: 0.36, envMapIntensity: 0.85 },
-        translucent: { metalness: 0.1, roughness: 0.25, envMapIntensity: 0.6 },
+        shell: { color: '#d6d9de', metalness: 0.08, roughness: 0.7, envMapIntensity: 0.34 },
+        frame: { color: '#1b1e24', metalness: 0.08, roughness: 0.78, envMapIntensity: 0.24 },
+        visor: { color: '#15181d', metalness: 0.1, roughness: 0.62, envMapIntensity: 0.32 },
+        chromatic: { metalness: 0.06, roughness: 0.72, envMapIntensity: 0.28 },
+        translucent: { metalness: 0.04, roughness: 0.6, envMapIntensity: 0.24 },
       },
       skeleton: {
         bone: {
           color: '#464d59',
           emissive: '#000000',
-          metalness: 0.05,
-          roughness: 0.8,
-          envMapIntensity: 0.22,
+          metalness: 0.04,
+          roughness: 0.84,
+          envMapIntensity: 0.18,
           bumpScale: 0.0024,
         },
         joint: {
           color: '#1e50b5',
           emissive: '#000000',
-          metalness: 0.06,
-          roughness: 0.74,
-          envMapIntensity: 0.24,
+          metalness: 0.04,
+          roughness: 0.8,
+          envMapIntensity: 0.2,
           bumpScale: 0.0024,
         },
       },
@@ -79,48 +76,45 @@
       fogDensity: 0.05,
       toneMappingExposure: 1.04,
       floor: {
-        base: '#171717',
-        grid: '#232322',
-        dotMinor: '#42423f',
-        dotMajor: '#696864',
-        roughness: 0.78,
+        base: '#181818',
+        grid: '#242423',
+        dotMinor: '#3c3c3a',
+        dotMajor: '#5e5d59',
+        roughness: 0.96,
         metalness: 0.0,
-        reflectivity: 0.13,
-        envMapIntensity: 0.08,
-        fadeNear: 1.0,
-        fadeFar: 12.0,
-        spotlight: { color: '#8ab8fa', opacity: 0.026 },
+        specularIntensity: 0.06,
+        envMapIntensity: 0.04,
       },
       robot: {
-        shell: { color: '#e6e5e0', metalness: 0.24, roughness: 0.34, envMapIntensity: 0.88 },
-        frame: { color: '#1f1f1f', metalness: 0.16, roughness: 0.52, envMapIntensity: 0.65 },
-        visor: { color: '#181818', metalness: 0.24, roughness: 0.28, envMapIntensity: 0.85 },
-        chromatic: { metalness: 0.22, roughness: 0.36, envMapIntensity: 0.85 },
-        translucent: { metalness: 0.1, roughness: 0.25, envMapIntensity: 0.6 },
+        shell: { color: '#e2e1dc', metalness: 0.06, roughness: 0.72, envMapIntensity: 0.32 },
+        frame: { color: '#1f2124', metalness: 0.08, roughness: 0.78, envMapIntensity: 0.26 },
+        visor: { color: '#181a1d', metalness: 0.1, roughness: 0.62, envMapIntensity: 0.34 },
+        chromatic: { metalness: 0.06, roughness: 0.72, envMapIntensity: 0.3 },
+        translucent: { metalness: 0.04, roughness: 0.6, envMapIntensity: 0.25 },
       },
       skeleton: {
         bone: {
           color: '#4e5664',
           emissive: '#000000',
-          metalness: 0.06,
-          roughness: 0.78,
-          envMapIntensity: 0.28,
+          metalness: 0.05,
+          roughness: 0.82,
+          envMapIntensity: 0.22,
           bumpScale: 0.0024,
         },
         joint: {
           color: '#2e68c9',
           emissive: '#000000',
-          metalness: 0.08,
-          roughness: 0.72,
-          envMapIntensity: 0.3,
+          metalness: 0.05,
+          roughness: 0.78,
+          envMapIntensity: 0.22,
           bumpScale: 0.0024,
         },
       },
       lights: {
-        key: { color: '#fffcf7', intensity: 1.85 },
+        key: { color: '#fffcf7', intensity: 1.65 },
         fill: { color: '#dce4ef', intensity: 0.48 },
-        rim: { color: '#f4f6fa', intensity: 0.92 },
-        hemi: { sky: '#d4d6d8', ground: '#1f1f1f', intensity: 0.38 },
+        rim: { color: '#f4f6fa', intensity: 0.68 },
+        hemi: { sky: '#d4d6d8', ground: '#1f1f1f', intensity: 0.42 },
       },
       ibl: {
         room: '#161616',
@@ -320,24 +314,6 @@
     return texture;
   }
 
-  function createSpotlightTexture() {
-    const canvas = document.createElement('canvas');
-    canvas.width = 256;
-    canvas.height = 256;
-    const ctx = canvas.getContext('2d');
-    if (ctx) {
-      const grad = ctx.createRadialGradient(128, 128, 4, 128, 128, 128);
-      grad.addColorStop(0, 'rgba(255,255,255,1)');
-      grad.addColorStop(0.45, 'rgba(255,255,255,0.38)');
-      grad.addColorStop(1, 'rgba(255,255,255,0)');
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, 256, 256);
-    }
-    const tex = new TV.CanvasTexture(canvas);
-    tex.needsUpdate = true;
-    return tex;
-  }
-
   function createFrostedGrainTexture(size = 128) {
     const data = new Uint8Array(size * size * 4);
     let seed = 1337;
@@ -362,307 +338,6 @@
     tex.repeat.set(4, 4);
     tex.needsUpdate = true;
     return tex;
-  }
-
-  class StudioReflector extends TV.Mesh {
-    constructor(geometry, options = {}) {
-      const textureWidth = options.textureWidth ?? 512;
-      const textureHeight = options.textureHeight ?? 512;
-      const clipBias = options.clipBias ?? 0.003;
-      const multisample = options.multisample ?? 0;
-      const useHalfFloat = options.useHalfFloat ?? true;
-      const reflectivity = options.reflectivity ?? 0.13;
-      const fadeNear = options.fadeNear ?? 1.0;
-      const fadeFar = options.fadeFar ?? 12.0;
-      const roughness = options.roughness ?? 0.78;
-      const metalness = options.metalness ?? 0.0;
-      const envMapIntensity = options.envMapIntensity ?? 0.08;
-      const fogEnabled = options.fog ?? true;
-
-      const initialType = useHalfFloat ? TV.HalfFloatType : TV.UnsignedByteType;
-      const renderTarget = new TV.WebGLRenderTarget(textureWidth, textureHeight, {
-        ...(multisample > 0 ? { samples: multisample } : {}),
-        type: initialType,
-      });
-
-      const textureMatrix = new TV.Matrix4();
-      const sharedUniforms = {
-        tDiffuse: { value: renderTarget.texture },
-        textureMatrix: { value: textureMatrix },
-        uReflectivity: { value: reflectivity },
-        uFadeNear: { value: fadeNear },
-        uFadeFar: { value: fadeFar },
-        uAnchorXY: { value: new TV.Vector2(0, 0) },
-      };
-
-      const material = new TV.MeshPhysicalMaterial({
-        map: options.texture ?? null,
-        roughness,
-        metalness,
-        envMapIntensity,
-        fog: fogEnabled,
-        depthWrite: false,
-      });
-
-      super(geometry, material);
-
-      this.type = 'Reflector';
-      this.isReflector = true;
-      this.virtualCamera = new TV.PerspectiveCamera();
-      this.castShadow = false;
-      this.receiveShadow = true;
-
-      this.useHalfFloat = useHalfFloat;
-      this.textureSize = textureWidth;
-      this.multisample = multisample;
-      this.targetType = initialType;
-      this.renderTarget = renderTarget;
-      this.reflectorUniforms = sharedUniforms;
-      this.compiledUniforms = null;
-      this.isRendering = false;
-
-      material.customProgramCacheKey = () => 'hero-studio-reflector-v1';
-      material.onBeforeCompile = (shader) => {
-        let bodyStart = shader.vertexShader.indexOf('void main() {');
-        shader.vertexShader =
-          shader.vertexShader.slice(0, bodyStart) +
-          '\nuniform mat4 textureMatrix;\nvarying vec4 vUv3;\nvarying vec3 vFloorWorldPos;\n' +
-          shader.vertexShader
-            .slice(bodyStart)
-            .replace(
-              /}\s*$/,
-              '\n\tvUv3 = textureMatrix * vec4( position, 1.0 );\n\tvFloorWorldPos = ( modelMatrix * vec4( position, 1.0 ) ).xyz;\n}'
-            );
-
-        bodyStart = shader.fragmentShader.indexOf('void main() {');
-        const prefix =
-          '\nuniform sampler2D tDiffuse;\nuniform float uReflectivity;\nuniform float uFadeNear;\nuniform float uFadeFar;\nuniform vec2 uAnchorXY;\nvarying vec4 vUv3;\nvarying vec3 vFloorWorldPos;\n';
-        const mainBody = shader.fragmentShader.slice(bodyStart).replace(
-          '#include <tonemapping_fragment>',
-          `vec4 reflSample = texture2DProj( tDiffuse, vUv3 );
-        float distXY = length( vFloorWorldPos.xy - uAnchorXY );
-        float reflFade = smoothstep( uFadeFar, uFadeNear, distXY );
-        float reflMask = clamp( uReflectivity * reflFade, 0.0, 0.5 );
-        gl_FragColor.rgb = mix( gl_FragColor.rgb, reflSample.rgb, reflMask );
-        #include <tonemapping_fragment>`
-        );
-        shader.fragmentShader = shader.fragmentShader.slice(0, bodyStart) + prefix + mainBody;
-
-        shader.uniforms.tDiffuse = sharedUniforms.tDiffuse;
-        shader.uniforms.textureMatrix = sharedUniforms.textureMatrix;
-        shader.uniforms.uReflectivity = sharedUniforms.uReflectivity;
-        shader.uniforms.uFadeNear = sharedUniforms.uFadeNear;
-        shader.uniforms.uFadeFar = sharedUniforms.uFadeFar;
-        shader.uniforms.uAnchorXY = sharedUniforms.uAnchorXY;
-        this.compiledUniforms = shader.uniforms;
-      };
-
-      // Scratch state for oblique reflection camera calculation (allocated once).
-      const reflectorPlane = new TV.Plane();
-      const normal = new TV.Vector3();
-      const reflectorWorldPosition = new TV.Vector3();
-      const cameraWorldPosition = new TV.Vector3();
-      const rotationMatrix = new TV.Matrix4();
-      const lookAtPosition = new TV.Vector3(0, 0, -1);
-      const clipPlane = new TV.Vector4();
-      const view = new TV.Vector3();
-      const target = new TV.Vector3();
-      const q = new TV.Vector4();
-      const viewport = new TV.Vector4();
-      const virtualCamera = this.virtualCamera;
-
-      this.onBeforeRender = (activeRenderer, activeScene, activeCamera) => {
-        if (this.isRendering) return;
-        this.isRendering = true;
-
-        try {
-          this.ensureCompatibleRenderTarget(activeRenderer);
-
-          reflectorWorldPosition.setFromMatrixPosition(this.matrixWorld);
-          cameraWorldPosition.setFromMatrixPosition(activeCamera.matrixWorld);
-
-          rotationMatrix.extractRotation(this.matrixWorld);
-          normal.set(0, 0, 1).applyMatrix4(rotationMatrix);
-
-          view.subVectors(reflectorWorldPosition, cameraWorldPosition);
-          if (view.dot(normal) > 0) return;
-
-          view.reflect(normal).negate().add(reflectorWorldPosition);
-
-          rotationMatrix.extractRotation(activeCamera.matrixWorld);
-          lookAtPosition.set(0, 0, -1).applyMatrix4(rotationMatrix).add(cameraWorldPosition);
-
-          target.subVectors(reflectorWorldPosition, lookAtPosition);
-          target.reflect(normal).negate().add(reflectorWorldPosition);
-
-          virtualCamera.position.copy(view);
-          virtualCamera.up.set(0, 1, 0).applyMatrix4(rotationMatrix).reflect(normal);
-          virtualCamera.lookAt(target);
-          if ('far' in activeCamera && typeof activeCamera.far === 'number') {
-            virtualCamera.far = activeCamera.far;
-          }
-          virtualCamera.layers.mask = activeCamera.layers.mask;
-          virtualCamera.updateMatrixWorld();
-          virtualCamera.projectionMatrix.copy(activeCamera.projectionMatrix);
-
-          textureMatrix.set(
-            0.5,
-            0.0,
-            0.0,
-            0.5,
-            0.0,
-            0.5,
-            0.0,
-            0.5,
-            0.0,
-            0.0,
-            0.5,
-            0.5,
-            0.0,
-            0.0,
-            0.0,
-            1.0
-          );
-          textureMatrix.multiply(virtualCamera.projectionMatrix);
-          textureMatrix.multiply(virtualCamera.matrixWorldInverse);
-          textureMatrix.multiply(this.matrixWorld);
-
-          // Oblique near-plane clipping (Lengyel 2007) so below-floor geometry is clipped cleanly.
-          reflectorPlane.setFromNormalAndCoplanarPoint(normal, reflectorWorldPosition);
-          reflectorPlane.applyMatrix4(virtualCamera.matrixWorldInverse);
-          clipPlane.set(
-            reflectorPlane.normal.x,
-            reflectorPlane.normal.y,
-            reflectorPlane.normal.z,
-            reflectorPlane.constant
-          );
-
-          const projectionMatrix = virtualCamera.projectionMatrix;
-          q.x =
-            (Math.sign(clipPlane.x) + projectionMatrix.elements[8]) / projectionMatrix.elements[0];
-          q.y =
-            (Math.sign(clipPlane.y) + projectionMatrix.elements[9]) / projectionMatrix.elements[5];
-          q.z = -1.0;
-          q.w = (1.0 + projectionMatrix.elements[10]) / projectionMatrix.elements[14];
-
-          clipPlane.multiplyScalar(2.0 / clipPlane.dot(q));
-          projectionMatrix.elements[2] = clipPlane.x;
-          projectionMatrix.elements[6] = clipPlane.y;
-          projectionMatrix.elements[10] = clipPlane.z + 1.0 - clipBias;
-          projectionMatrix.elements[14] = clipPlane.w;
-
-          this.visible = false;
-
-          const currentRenderTarget = activeRenderer.getRenderTarget();
-          const currentXrEnabled = activeRenderer.xr.enabled;
-          const currentShadowAutoUpdate = activeRenderer.shadowMap.autoUpdate;
-          const currentToneMapping = activeRenderer.toneMapping;
-          const currentAutoClear = activeRenderer.autoClear;
-          activeRenderer.getViewport(viewport);
-
-          try {
-            activeRenderer.xr.enabled = false;
-            activeRenderer.shadowMap.autoUpdate = false;
-            activeRenderer.toneMapping = TV.NoToneMapping;
-            activeRenderer.autoClear = true;
-
-            activeRenderer.setRenderTarget(this.renderTarget);
-            activeRenderer.state.buffers.depth.setMask(true);
-            activeRenderer.render(activeScene, virtualCamera);
-          } finally {
-            activeRenderer.xr.enabled = currentXrEnabled;
-            activeRenderer.shadowMap.autoUpdate = currentShadowAutoUpdate;
-            activeRenderer.toneMapping = currentToneMapping;
-            activeRenderer.autoClear = currentAutoClear;
-            activeRenderer.setRenderTarget(currentRenderTarget);
-            activeRenderer.setViewport(viewport);
-            this.visible = true;
-          }
-        } finally {
-          this.isRendering = false;
-        }
-      };
-    }
-
-    ensureCompatibleRenderTarget(activeRenderer) {
-      const supportsHalfFloat =
-        this.useHalfFloat &&
-        activeRenderer.capabilities.isWebGL2 &&
-        (activeRenderer.extensions.has('EXT_color_buffer_half_float') ||
-          activeRenderer.extensions.has('EXT_color_buffer_float'));
-      const desiredType = supportsHalfFloat ? TV.HalfFloatType : TV.UnsignedByteType;
-      const desiredSamples = activeRenderer.capabilities.isWebGL2 ? this.multisample : 0;
-
-      if (desiredType === this.targetType && desiredSamples === this.multisample) return;
-
-      this.multisample = desiredSamples;
-      this.targetType = desiredType;
-      this.rebuildRenderTarget();
-    }
-
-    rebuildRenderTarget() {
-      this.renderTarget.dispose();
-      this.renderTarget = new TV.WebGLRenderTarget(this.textureSize, this.textureSize, {
-        ...(this.multisample > 0 ? { samples: this.multisample } : {}),
-        type: this.targetType,
-      });
-      this.reflectorUniforms.tDiffuse.value = this.renderTarget.texture;
-      if (this.compiledUniforms && this.compiledUniforms.tDiffuse) {
-        this.compiledUniforms.tDiffuse.value = this.renderTarget.texture;
-      }
-    }
-
-    setReflectivity(value) {
-      this.reflectorUniforms.uReflectivity.value = Number.isFinite(value) ? value : 0.13;
-    }
-
-    setFadeRange(nearDist, farDist) {
-      if (nearDist !== undefined && Number.isFinite(nearDist)) {
-        this.reflectorUniforms.uFadeNear.value = nearDist;
-      }
-      if (farDist !== undefined && Number.isFinite(farDist)) {
-        this.reflectorUniforms.uFadeFar.value = farDist;
-      }
-    }
-
-    setAnchorXY(x, y) {
-      this.reflectorUniforms.uAnchorXY.value.set(
-        Number.isFinite(x) ? x : 0,
-        Number.isFinite(y) ? y : 0
-      );
-    }
-
-    setFloorAppearance(options = {}) {
-      if (options.texture !== undefined) {
-        this.material.map = options.texture;
-      }
-      if (options.envMap !== undefined) {
-        this.material.envMap = options.envMap;
-      }
-      if (options.roughness !== undefined && Number.isFinite(options.roughness)) {
-        this.material.roughness = options.roughness;
-      }
-      if (options.metalness !== undefined && Number.isFinite(options.metalness)) {
-        this.material.metalness = options.metalness;
-      }
-      if (options.envMapIntensity !== undefined && Number.isFinite(options.envMapIntensity)) {
-        this.material.envMapIntensity = options.envMapIntensity;
-      }
-      if (typeof options.fog === 'boolean') {
-        this.material.fog = options.fog;
-      }
-      if (options.reflectivity !== undefined && Number.isFinite(options.reflectivity)) {
-        this.setReflectivity(options.reflectivity);
-      }
-      this.setFadeRange(options.fadeNear, options.fadeFar);
-      this.material.color.setRGB(1, 1, 1);
-      this.material.needsUpdate = true;
-    }
-
-    dispose() {
-      this.renderTarget.dispose();
-      this.material.dispose();
-    }
   }
 
   function attachViewportTouchGuard(container, canvas) {
@@ -832,7 +507,7 @@
     }
     applyTheme(initialSkeletonSpec, initialEnvMap);
 
-    // Keep 0.025m sphere radius so BVH feet (bvhMinZ = 0.025) touch z=0 and meet mirror reflection cleanly.
+    // Keep 0.025m sphere radius so BVH feet (bvhMinZ = 0.025) rest flush on z=0.
     const sphereGeo = new TV.SphereGeometry(0.025, 16, 12);
     const cylGeo = new TV.CylinderGeometry(0.016, 0.016, 1, 14);
 
@@ -1046,9 +721,10 @@
       studioRimLight.intensity = lightsSpec.rim.intensity * LEGACY_LIGHT_SCALE;
     }
 
-    // Distance-faded planar dot-matrix Reflector floor (300m x 300m, 2.0m tile period)
+    // Matte frosted dot-matrix floor (300m x 300m, 2.0m tile period)
     const maxAniso = renderer.capabilities?.getMaxAnisotropy?.() ?? 4;
     let floorTex = createDotMatrixFloorTexture(initialSpec.floor, maxAniso);
+    const floorBumpTex = createFrostedGrainTexture(128);
     const planeGeo = new TV.PlaneGeometry(100, 100);
     const uv = planeGeo.attributes.uv;
     if (uv && uv.count === 4) {
@@ -1059,52 +735,30 @@
       uv.needsUpdate = true;
     }
 
-    const reflectionSize = isMobile ? 256 : 512;
-    const floor = new StudioReflector(planeGeo, {
-      textureWidth: reflectionSize,
-      textureHeight: reflectionSize,
-      clipBias: 0.003,
-      multisample: 0,
-      fog: true,
-    });
-    floor.name = 'StudioReflectorFloor';
-    floor.scale.set(3, 3, 1);
-    floor.position.set(0, 0, 0);
-    floor.setAnchorXY(0, 0);
-    floor.renderOrder = -1;
-    scene.add(floor);
-
-    const spotlightTex = createSpotlightTexture();
-    const spotlightMesh = new TV.Mesh(
-      new TV.PlaneGeometry(7.2, 7.2),
-      new TV.MeshBasicMaterial({
-        map: spotlightTex,
-        color: initialSpec.floor.spotlight ? initialSpec.floor.spotlight.color : '#8ab8fa',
-        transparent: true,
-        opacity: initialSpec.floor.spotlight ? initialSpec.floor.spotlight.opacity : 0.026,
-        blending: TV.AdditiveBlending,
-        depthWrite: false,
-      })
-    );
-    spotlightMesh.name = 'StudioFloorSpotlight';
-    spotlightMesh.position.set(0, 0, 0.0012);
-    spotlightMesh.renderOrder = 0;
-    spotlightMesh.visible = Boolean(initialSpec.floor.spotlight);
-    scene.add(spotlightMesh);
-
     let studioEnvTarget = createStudioEnvMap(renderer, initialSpec.ibl);
     scene.environment = studioEnvTarget.texture;
-    floor.setFloorAppearance({
-      texture: floorTex,
-      envMap: studioEnvTarget.texture,
+
+    const floorMat = new TV.MeshPhysicalMaterial({
+      color: 0xffffff,
+      map: floorTex,
+      bumpMap: floorBumpTex,
+      bumpScale: 0.0018,
       roughness: initialSpec.floor.roughness,
       metalness: initialSpec.floor.metalness,
-      reflectivity: initialSpec.floor.reflectivity,
+      specularIntensity: initialSpec.floor.specularIntensity,
       envMapIntensity: initialSpec.floor.envMapIntensity,
+      envMap: studioEnvTarget.texture,
       fog: true,
-      fadeNear: initialSpec.floor.fadeNear,
-      fadeFar: initialSpec.floor.fadeFar,
+      depthWrite: false,
     });
+    const floor = new TV.Mesh(planeGeo, floorMat);
+    floor.name = 'StudioFrostedFloor';
+    floor.scale.set(3, 3, 1);
+    floor.position.set(0, 0, 0);
+    floor.castShadow = false;
+    floor.receiveShadow = true;
+    floor.renderOrder = -1;
+    scene.add(floor);
 
     activeStage0.appendChild(canvasEl);
     for (const s of stages) {
@@ -1280,10 +934,11 @@
       g1Rig.rootGroup.position.set(SIDE_OFFSET_X - frameQpos[0], -frameQpos[1], 0);
       bvhRig.rootGroup.position.set(-SIDE_OFFSET_X - frameBvh[0], -frameBvh[1], 0);
 
-      // Scroll dot-matrix floor UVs in sync with true world motion (2.0m tile period)
+      // Scroll dot-matrix floor & frosted grain UVs in sync with true world motion (2.0m tile period)
       floorOffsetX = (((frameQpos[0] / 2) % 1) + 1) % 1;
       floorOffsetY = (((frameQpos[1] / 2) % 1) + 1) % 1;
       floorTex.offset.set(floorOffsetX, floorOffsetY);
+      floorBumpTex.offset.set((floorOffsetX * 4) % 1, (floorOffsetY * 4) % 1);
 
       // Update UI progress bar & telemetry at ~12Hz
       const ratio = total > 1 ? wrapped / (total - 1) : 0;
@@ -1434,7 +1089,7 @@
 
         renderer.toneMappingExposure = nextSpec.toneMappingExposure;
 
-        floor.material.envMap = null;
+        floorMat.envMap = null;
         const oldEnv = studioEnvTarget;
         studioEnvTarget = createStudioEnvMap(renderer, nextSpec.ibl);
         oldEnv.dispose();
@@ -1445,26 +1100,14 @@
         const oldTex = floorTex;
         floorTex = createDotMatrixFloorTexture(nextSpec.floor, maxAniso);
         floorTex.offset.set(floorOffsetX, floorOffsetY);
-        floor.setFloorAppearance({
-          texture: floorTex,
-          envMap: studioEnvTarget.texture,
-          roughness: nextSpec.floor.roughness,
-          metalness: nextSpec.floor.metalness,
-          reflectivity: nextSpec.floor.reflectivity,
-          envMapIntensity: nextSpec.floor.envMapIntensity,
-          fog: true,
-          fadeNear: nextSpec.floor.fadeNear,
-          fadeFar: nextSpec.floor.fadeFar,
-        });
+        floorMat.map = floorTex;
+        floorMat.envMap = studioEnvTarget.texture;
+        floorMat.roughness = nextSpec.floor.roughness;
+        floorMat.metalness = nextSpec.floor.metalness;
+        floorMat.specularIntensity = nextSpec.floor.specularIntensity;
+        floorMat.envMapIntensity = nextSpec.floor.envMapIntensity;
+        floorMat.needsUpdate = true;
         oldTex.dispose();
-
-        if (nextSpec.floor.spotlight) {
-          spotlightMesh.material.color.set(nextSpec.floor.spotlight.color);
-          spotlightMesh.material.opacity = nextSpec.floor.spotlight.opacity;
-          spotlightMesh.visible = true;
-        } else {
-          spotlightMesh.visible = false;
-        }
 
         g1Rig.applyTheme(nextSpec.robot, studioEnvTarget.texture);
         bvhRig.applyTheme(nextSpec.skeleton, studioEnvTarget.texture);
